@@ -87,30 +87,40 @@ export function MathModal({ open, onClose }: MathModalProps) {
           Real Envido <strong>33.3%</strong>.
         </p>
 
-        <h3>4. Foldable Phone, 2-Tap Pad &amp; Anti-Peeking Privacy</h3>
+        <h3>4. Layout, Drag-and-Drop Card Sliding &amp; 2-Party Call Dialogue</h3>
         <ul>
           <li>
-            <strong>Zero-Drag 2-Tap Card Pad:</strong> Tap one of the 4 suit
-            tabs (<em>Espada, Basto, Oro, Copa</em>) and then tap the card
-            number in the 5&times;2 grid — zero horizontal scrolling or dragging.
+            <strong>Top-to-Bottom Play Flow:</strong> Live Win Probability
+            hero (with <em>No Mentiroso / Mentiroso</em> toggle &amp; pot-odds
+            banner) sits at the top, followed by the always-visible{' '}
+            <strong>Contador de Truco</strong> matchstick scoreboard + 3-trick{' '}
+            <strong>Table</strong> (and live 2-party <strong>Calls</strong>{' '}
+            drawer), your <strong>#1 / #2 / #3 Hand</strong> drop zone, and the
+            full <strong>40-card Spanish deck</strong> at the bottom.
           </li>
           <li>
-            <strong>Flex (Tabletop) &amp; Book (Dual-Pane):</strong> Splits
-            the screen across the physical hinge. The top/left pane shows{' '}
-            <strong>only public information</strong> (Contador de Truco +
-            face-up table cards, with 180&deg; Flip for tabletop use). Your
-            private hand, probability HUD, and <em>Mentiroso</em> controls stay
-            shielded in the bottom/right pane.
+            <strong>Slide Cards Upward (Pointer Drag + Tap Fallback):</strong>{' '}
+            Touch or click any card in the 4&times;10 deck and slide it upward
+            into slot <strong>#1/#2/#3</strong> or straight onto a{' '}
+            <strong>Primera / Segunda / Tercera</strong> table slot—or slide
+            from My Hand onto the table. Quick taps still assign or quick-play
+            immediately, with Undo support.
           </li>
           <li>
-            <strong>Hide Cards + Peek 3s:</strong> Unplayed cards stay face-down
-            and masked in the pad. Tap <em>Peek 3s</em> for a 3-second glimpse
-            that auto-hides, or press and hold to peek until release.
+            <strong>2-Party Truco &amp; Envido Dialogue:</strong> Explicitly
+            tracks who sang (<em>Yo canto</em> vs <em>Rival canta</em>), whose
+            turn it is to answer (<em>Quiero</em> / <em>No Quiero</em> / legal
+            raises), who holds <em>el quiero</em> for Retruco/Vale Cuatro, and
+            live <em>Falta Envido</em> stakes.
           </li>
           <li>
-            <strong>Stealth &amp; Cover (Esc):</strong> Stealth collapses bright
-            win gauges to a low-glare strip; <strong>Cover</strong> instantly
-            replaces the entire screen with a decoy matchstick scoreboard.
+            <strong>Flex (Tabletop) &amp; Book (Dual-Pane) + Privacy:</strong>{' '}
+            Foldable split puts <strong>only public information</strong>{' '}
+            (matchstick scoreboard + face-up table cards, with 180&deg; Flip in
+            Flex) on the public pane. Unplayed cards stay masked when{' '}
+            <em>Hide</em> is on (tap or hold <em>Peek 3s</em> to glimpse),{' '}
+            <em>Stealth</em> dims bright win gauges, and <strong>Cover</strong>{' '}
+            (<code>Esc</code>) switches to a decoy scoreboard.
           </li>
         </ul>
       </div>

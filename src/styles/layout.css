@@ -25,27 +25,36 @@
     margin-inline: auto;
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
+    gap: 0.48rem;
   }
 
-  .standard-grid {
+  /* Second stage: prominent Scoreboard + TableBoard (+ Calls drawer) */
+  .stage-board-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.32fr) minmax(310px, 0.96fr);
+    grid-template-columns: minmax(320px, 0.94fr) minmax(0, 1.26fr);
     gap: 0.6rem;
     align-items: start;
   }
 
-  .standard-col {
+  .stage-table-col {
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
+    gap: 0.48rem;
     min-inline-size: 0;
   }
 
   @media (max-width: 920px) {
-    .standard-grid {
+    .stage-board-grid {
       grid-template-columns: minmax(0, 1fr);
-      gap: 0.45rem;
+      gap: 0.42rem;
+    }
+
+    .standard-container {
+      gap: 0.4rem;
+    }
+
+    .stage-table-col {
+      gap: 0.4rem;
     }
   }
 

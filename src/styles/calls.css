@@ -1,0 +1,454 @@
+@layer components {
+  .calls-dialogue-root {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    min-inline-size: 0;
+  }
+
+  .call-dialogue-card {
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid var(--felt-border);
+    border-radius: var(--radius-md);
+    padding: 0.55rem 0.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.48rem;
+    min-inline-size: 0;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+
+  .call-dialogue-card[data-tone='pending'] {
+    border-color: var(--gold);
+    background: linear-gradient(
+      180deg,
+      rgba(230, 184, 76, 0.08) 0%,
+      rgba(0, 0, 0, 0.24) 100%
+    );
+  }
+
+  .call-dialogue-card[data-tone='accepted'] {
+    border-color: rgba(53, 196, 124, 0.45);
+  }
+
+  .call-dialogue-card[data-tone='rejected'] {
+    border-color: rgba(228, 93, 93, 0.35);
+  }
+
+  .call-card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+  }
+
+  .call-card-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .call-card-title {
+    font-size: 0.86rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-primary);
+  }
+
+  .call-reset-btn {
+    color: var(--text-secondary);
+  }
+
+  /* Idle 2-party Truco buttons */
+  .call-party-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .call-party-btn {
+    border-radius: 10px;
+    border: 1.5px solid var(--felt-border);
+    background: var(--felt-elevated);
+    color: var(--text-primary);
+    padding: 0.45rem 0.55rem;
+    min-block-size: max(var(--target-size), 42px);
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    text-align: center;
+    touch-action: manipulation;
+    transition: background-color 140ms ease, border-color 140ms ease,
+      transform 100ms ease;
+  }
+
+  .call-party-btn:active {
+    transform: scale(0.98);
+  }
+
+  .call-party-me {
+    background: rgba(53, 196, 124, 0.14);
+    border-color: rgba(53, 196, 124, 0.45);
+    color: #cff8e2;
+  }
+
+  .call-party-me:hover {
+    background: rgba(53, 196, 124, 0.24);
+    border-color: var(--win);
+  }
+
+  .call-party-opp {
+    background: rgba(228, 93, 93, 0.14);
+    border-color: rgba(228, 93, 93, 0.45);
+    color: #ffd7d7;
+  }
+
+  .call-party-opp:hover {
+    background: rgba(228, 93, 93, 0.24);
+    border-color: var(--loss);
+  }
+
+  .call-party-tag {
+    font-size: 0.64rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.1rem 0.34rem;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    flex-shrink: 0;
+  }
+
+  /* Loud Callout Box (Pending / Accepted / Rejected) */
+  .call-loud-callout {
+    border-radius: 10px;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--felt-border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .call-loud-callout[data-tone='pending'] {
+    background: rgba(230, 184, 76, 0.13);
+    border-color: rgba(230, 184, 76, 0.55);
+  }
+
+  .call-loud-callout[data-tone='pending'][data-responder='me'] {
+    background: linear-gradient(
+      90deg,
+      rgba(53, 196, 124, 0.14) 0%,
+      rgba(230, 184, 76, 0.13) 100%
+    );
+    border-color: var(--gold);
+  }
+
+  .call-loud-callout[data-tone='pending'][data-responder='opponent'] {
+    background: linear-gradient(
+      90deg,
+      rgba(228, 93, 93, 0.14) 0%,
+      rgba(230, 184, 76, 0.13) 100%
+    );
+    border-color: var(--gold);
+  }
+
+  .call-loud-callout[data-tone='accepted'] {
+    background: rgba(53, 196, 124, 0.11);
+    border-color: rgba(53, 196, 124, 0.42);
+  }
+
+  .call-loud-callout[data-tone='rejected'] {
+    background: rgba(228, 93, 93, 0.1);
+    border-color: rgba(228, 93, 93, 0.38);
+  }
+
+  .call-callout-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.38rem;
+  }
+
+  .call-turn-badge {
+    font-size: 0.66rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.12rem 0.42rem;
+    border-radius: 999px;
+    background: var(--gold);
+    color: #181305;
+    white-space: nowrap;
+  }
+
+  .call-turn-badge[data-responder='me'] {
+    background: var(--win);
+    color: #06180f;
+  }
+
+  .call-turn-badge[data-responder='opponent'] {
+    background: var(--loss);
+    color: #1e0606;
+  }
+
+  .call-callout-headline {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1.25;
+  }
+
+  .call-callout-subline {
+    margin: 0;
+    font-size: 0.74rem;
+    color: var(--text-secondary);
+    line-height: 1.35;
+  }
+
+  .call-role-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  /* Response Buttons */
+  .call-response-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.38rem;
+  }
+
+  .call-action-quiero {
+    background: var(--win-dim);
+    border-color: rgba(53, 196, 124, 0.55);
+    color: #c5fae0;
+    font-weight: 700;
+    flex: 1 1 auto;
+  }
+
+  .call-action-quiero:hover:not(:disabled) {
+    background: rgba(53, 196, 124, 0.28);
+    border-color: var(--win);
+  }
+
+  .call-action-noquiero {
+    background: var(--loss-dim);
+    border-color: rgba(228, 93, 93, 0.55);
+    color: #ffd4d4;
+    font-weight: 700;
+    flex: 1 1 auto;
+  }
+
+  .call-action-noquiero:hover:not(:disabled) {
+    background: rgba(228, 93, 93, 0.28);
+    border-color: var(--loss);
+  }
+
+  .call-action-raise {
+    font-weight: 800;
+    flex: 1 1 auto;
+  }
+
+  .call-escalation-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    padding-block-start: 0.1rem;
+  }
+
+  .call-escalation-hint {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .call-raise-me {
+    border-color: var(--win);
+  }
+
+  .call-raise-opp {
+    border-color: var(--gold);
+  }
+
+  /* Envido Idle 2-Party Columns */
+  .envido-idle-parties {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .envido-party-group {
+    border-radius: 10px;
+    border: 1px solid var(--felt-border);
+    padding: 0.42rem 0.48rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.34rem;
+    min-inline-size: 0;
+  }
+
+  .envido-party-group[data-party='me'] {
+    background: rgba(53, 196, 124, 0.08);
+    border-color: rgba(53, 196, 124, 0.32);
+  }
+
+  .envido-party-group[data-party='opponent'] {
+    background: rgba(228, 93, 93, 0.08);
+    border-color: rgba(228, 93, 93, 0.32);
+  }
+
+  .envido-party-label {
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+  }
+
+  .envido-party-group[data-party='me'] .envido-party-label {
+    color: #9ff0c6;
+  }
+
+  .envido-party-group[data-party='opponent'] .envido-party-label {
+    color: #ffb9b9;
+  }
+
+  .envido-party-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .call-btn-me-soft {
+    background: rgba(53, 196, 124, 0.14);
+    border-color: rgba(53, 196, 124, 0.4);
+    color: #d0fae4;
+  }
+
+  .call-btn-me-soft:hover:not(:disabled) {
+    background: rgba(53, 196, 124, 0.26);
+    border-color: var(--win);
+  }
+
+  .call-btn-opp-soft {
+    background: rgba(228, 93, 93, 0.14);
+    border-color: rgba(228, 93, 93, 0.4);
+    color: #ffd7d7;
+  }
+
+  .call-btn-opp-soft:hover:not(:disabled) {
+    background: rgba(228, 93, 93, 0.26);
+    border-color: var(--loss);
+  }
+
+  /* Envido Pending Raises */
+  .envido-pending-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .envido-raises-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    padding-block-start: 0.25rem;
+    border-block-start: 1px dashed var(--felt-border);
+  }
+
+  .envido-raises-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  /* Envido Accepted Showdown Box */
+  .envido-showdown-box {
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(53, 196, 124, 0.32);
+    border-radius: 10px;
+    padding: 0.48rem 0.55rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .envido-showdown-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.3rem;
+  }
+
+  .envido-showdown-rule {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .envido-declared-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.76rem;
+  }
+
+  .envido-input-label {
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .calls-num-input {
+    inline-size: 68px;
+    background: rgba(0, 0, 0, 0.38);
+    border: 1px solid var(--felt-border);
+    border-radius: 7px;
+    padding: 0.2rem 0.4rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+
+  .calls-num-input:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 1px;
+  }
+
+  .calls-input-invalid {
+    border-color: var(--loss);
+    background: rgba(228, 93, 93, 0.14);
+  }
+
+  .calls-validation-error {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #ffb8b8;
+  }
+
+  @container panel (inline-size < 430px) {
+    .call-party-pair,
+    .envido-idle-parties {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 440px) {
+    .call-party-pair,
+    .envido-idle-parties {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

@@ -1,7 +1,7 @@
 import { getEnvidoStakes, getTrucoStakes } from '../engine/rules';
 import type { HandState, Player, ScoreboardState } from '../engine/types';
 
-interface TrucoScoreboardProps {
+export interface TrucoScoreboardProps {
   scoreboard: ScoreboardState;
   handState?: HandState;
   onAddPoints: (player: Player, delta: number, reason: string) => void;
@@ -16,38 +16,106 @@ interface TrucoScoreboardProps {
   onToggleFlip?: () => void;
 }
 
-function MatchstickSquare({ count, size = 34 }: { count: number; size?: number }) {
+function MatchstickSquare({
+  count,
+  size = 34,
+}: {
+  count: number;
+  size?: number;
+}) {
   const c = Math.max(0, Math.min(5, count));
   return (
-    <svg width={size} height={size} viewBox="0 0 36 36" aria-hidden="true">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 36 36"
+      aria-hidden="true"
+      className="fosforo-svg"
+    >
+      {/* Subtle chalk-groove outline showing empty frame slots */}
+      <rect
+        x="4.5"
+        y="4.5"
+        width="27"
+        height="27"
+        rx="3"
+        fill="rgba(0, 0, 0, 0.22)"
+        stroke="rgba(236, 217, 163, 0.08)"
+        strokeWidth="1"
+      />
       {c >= 1 && (
         <g>
-          <line x1="6" y1="6" x2="30" y2="6" stroke="#ecd9a3" strokeWidth="3" strokeLinecap="round" />
-          <circle cx="7" cy="6" r="2.4" fill="#d94f3d" />
+          <line
+            x1="6.5"
+            y1="6.5"
+            x2="29.5"
+            y2="6.5"
+            stroke="#f0d99f"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+          />
+          <circle cx="7.5" cy="6.5" r="2.6" fill="#e04a37" />
+          <circle cx="7" cy="5.9" r="0.8" fill="#ff9e8f" />
         </g>
       )}
       {c >= 2 && (
         <g>
-          <line x1="30" y1="6" x2="30" y2="30" stroke="#ecd9a3" strokeWidth="3" strokeLinecap="round" />
-          <circle cx="30" cy="7" r="2.4" fill="#d94f3d" />
+          <line
+            x1="29.5"
+            y1="6.5"
+            x2="29.5"
+            y2="29.5"
+            stroke="#edd292"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+          />
+          <circle cx="29.5" cy="7.5" r="2.6" fill="#e04a37" />
+          <circle cx="29" cy="6.9" r="0.8" fill="#ff9e8f" />
         </g>
       )}
       {c >= 3 && (
         <g>
-          <line x1="30" y1="30" x2="6" y2="30" stroke="#ecd9a3" strokeWidth="3" strokeLinecap="round" />
-          <circle cx="29" cy="30" r="2.4" fill="#d94f3d" />
+          <line
+            x1="29.5"
+            y1="29.5"
+            x2="6.5"
+            y2="29.5"
+            stroke="#e9cc88"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+          />
+          <circle cx="28.5" cy="29.5" r="2.6" fill="#e04a37" />
+          <circle cx="28" cy="28.9" r="0.8" fill="#ff9e8f" />
         </g>
       )}
       {c >= 4 && (
         <g>
-          <line x1="6" y1="30" x2="6" y2="6" stroke="#ecd9a3" strokeWidth="3" strokeLinecap="round" />
-          <circle cx="6" cy="29" r="2.4" fill="#d94f3d" />
+          <line
+            x1="6.5"
+            y1="29.5"
+            x2="6.5"
+            y2="6.5"
+            stroke="#f0d99f"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+          />
+          <circle cx="6.5" cy="28.5" r="2.6" fill="#e04a37" />
+          <circle cx="6" cy="27.9" r="0.8" fill="#ff9e8f" />
         </g>
       )}
       {c >= 5 && (
         <g>
-          <line x1="7" y1="29" x2="29" y2="7" stroke="#f5dfa4" strokeWidth="2.8" strokeLinecap="round" />
-          <circle cx="28" cy="8" r="2.4" fill="#d94f3d" />
+          <line
+            x1="7.5"
+            y1="28.5"
+            x2="28.5"
+            y2="7.5"
+            stroke="#fae5ae"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <circle cx="27.8" cy="8.2" r="2.6" fill="#e04a37" />
+          <circle cx="27.3" cy="7.6" r="0.8" fill="#ff9e8f" />
         </g>
       )}
     </svg>
@@ -65,24 +133,27 @@ function MatchstickColumn({
 }) {
   const malasCount = Math.min(15, points);
   const buenasCount = target === 30 ? Math.max(0, Math.min(15, points - 15)) : 0;
-  const boxSize = compact ? 26 : 34;
+  const boxSize = compact ? 26 : 36;
 
   const renderZone = (pts: number) => {
     const groups = [0, 1, 2].map((g) => Math.max(0, Math.min(5, pts - g * 5)));
     return (
-      <div className="fosforos-zone" style={{ minBlockSize: `${boxSize + 4}px` }}>
+      <div
+        className="contador-fosforos-zone"
+        style={{ minBlockSize: `${boxSize + 4}px` }}
+      >
         {groups.map((cnt, idx) =>
           cnt > 0 ? (
             <MatchstickSquare key={idx} count={cnt} size={boxSize} />
           ) : (
             <div
               key={idx}
+              className="contador-empty-box"
               style={{
                 inlineSize: `${boxSize}px`,
                 blockSize: `${boxSize}px`,
-                border: '1px dashed rgba(255,255,255,0.08)',
-                borderRadius: '6px',
               }}
+              aria-hidden="true"
             />
           )
         )}
@@ -91,12 +162,13 @@ function MatchstickColumn({
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', inlineSize: '100%', alignItems: 'center' }}>
-      <div className="score-zone-label">Malas ({malasCount}/15)</div>
+    <div className="contador-zones-wrap">
+      <div className="contador-zone-label">Malas ({malasCount}/15)</div>
       {renderZone(malasCount)}
       {target === 30 && (
         <>
-          <div className="score-zone-label">Buenas ({buenasCount}/15)</div>
+          <div className="contador-zone-divider" aria-hidden="true" />
+          <div className="contador-zone-label">Buenas ({buenasCount}/15)</div>
           {renderZone(buenasCount)}
         </>
       )}
@@ -104,6 +176,11 @@ function MatchstickColumn({
   );
 }
 
+/**
+ * Prominent Argentine Contador de Truco matchstick scoreboard with wooden tablero
+ * frame, Malas (0-15) and Buenas (16-30) SVG fosforos, quick point buttons,
+ * 15/30 target toggle, Undo/Reset, live hand sync, and Flex 180° flip control.
+ */
 export function TrucoScoreboard({
   scoreboard,
   handState,
@@ -137,11 +214,27 @@ export function TrucoScoreboard({
         ? scoreboard.opponentName
         : null;
 
+  const envidoPoints =
+    envidoStakes && handState
+      ? handState.envido.status === 'rejected'
+        ? envidoStakes.rejectedPoints
+        : envidoStakes.acceptedPoints
+      : 0;
+
   const inner = (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: compact ? '0.45rem' : '0.6rem' }}>
-      <div className="section-head">
-        {!embedded && <h2 className="section-title">Contador de Truco</h2>}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem', alignItems: 'center', marginInlineStart: embedded ? 'auto' : undefined }}>
+    <div className={`contador-board ${compact ? 'contador-compact' : ''}`}>
+      <div className="contador-header">
+        {!embedded && (
+          <div className="contador-title-group">
+            <h2 className="contador-title">Contador de Truco</h2>
+            <span className="contador-target-chip">a {scoreboard.target}</span>
+          </div>
+        )}
+
+        <div
+          className="contador-controls"
+          style={embedded ? { marginInlineStart: 'auto' } : undefined}
+        >
           {onToggleFlip && (
             <button
               type="button"
@@ -153,6 +246,7 @@ export function TrucoScoreboard({
               {flipped ? 'Unflip 180°' : 'Flip 180°'}
             </button>
           )}
+
           <div className="segmented-group" role="group" aria-label="Match Target">
             <button
               type="button"
@@ -171,6 +265,7 @@ export function TrucoScoreboard({
               30
             </button>
           </div>
+
           <button
             type="button"
             className="btn btn-xs"
@@ -179,58 +274,106 @@ export function TrucoScoreboard({
           >
             Undo
           </button>
-          <button type="button" className="btn btn-xs btn-danger" onClick={onResetScore}>
+
+          <button
+            type="button"
+            className="btn btn-xs btn-danger"
+            onClick={onResetScore}
+          >
             Reset
           </button>
         </div>
       </div>
 
       {winner && (
-        <div className="advice-banner" data-action="VALUE">
+        <div className="contador-winner-banner" role="status">
           <strong>Match won by {winner}!</strong>
+          <span>
+            {scoreboard.me} – {scoreboard.opponent}
+          </span>
         </div>
       )}
 
-      <div className="scoreboard-grid">
+      <div className="contador-grid">
         {(['me', 'opponent'] as const).map((player) => {
           const pts = player === 'me' ? scoreboard.me : scoreboard.opponent;
-          const name = player === 'me' ? scoreboard.meName : scoreboard.opponentName;
+          const name =
+            player === 'me' ? scoreboard.meName : scoreboard.opponentName;
+          const isBuenas = scoreboard.target === 30 && pts > 15;
+          const quickDeltas = compact ? ([-1, 1] as const) : ([-1, 1, 2, 3] as const);
+
           return (
-            <div key={player} className={`score-col ${compact ? 'score-col-compact' : ''}`}>
-              <input
-                type="text"
-                className="score-name-input"
-                value={name}
-                maxLength={16}
-                aria-label={`${player} scoreboard name`}
-                onChange={(e) => onRename(player, e.target.value)}
-              />
-              <div className="score-big-num" style={compact ? { fontSize: '1.25rem' } : undefined}>
-                {pts}{' '}
-                <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                  / {scoreboard.target}
-                </span>
+            <div
+              key={player}
+              className={`contador-col ${compact ? 'contador-col-compact' : ''}`}
+              data-player={player}
+            >
+              <div className="contador-col-top">
+                <input
+                  type="text"
+                  className="contador-name-input"
+                  value={name}
+                  maxLength={16}
+                  aria-label={`${player} scoreboard name`}
+                  onChange={(e) => onRename(player, e.target.value)}
+                />
+
+                <div className="contador-score-row">
+                  <span className="contador-big-num" data-player={player}>
+                    {pts}
+                  </span>
+                  <span className="contador-target-den">/ {scoreboard.target}</span>
+                  <span
+                    className={`contador-stage-pill ${
+                      isBuenas ? 'is-buenas' : 'is-malas'
+                    }`}
+                  >
+                    {isBuenas ? 'Buenas' : 'Malas'}
+                  </span>
+                </div>
               </div>
 
-              <MatchstickColumn points={pts} target={scoreboard.target} compact={compact} />
+              <MatchstickColumn
+                points={pts}
+                target={scoreboard.target}
+                compact={compact}
+              />
 
-              <div className="score-btn-row">
-                <button
-                  type="button"
-                  className="btn btn-xs"
-                  onClick={() => onAddPoints(player, -1, 'Manual adjust')}
-                  aria-label={`Subtract 1 point from ${name}`}
-                >
-                  −1
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-xs btn-gold"
-                  onClick={() => onAddPoints(player, 1, 'Manual +1')}
-                  aria-label={`Add 1 point to ${name}`}
-                >
-                  +1
-                </button>
+              <div
+                className={`contador-btn-grid ${
+                  compact ? 'contador-btn-grid-compact' : ''
+                }`}
+              >
+                {quickDeltas.map((delta) => {
+                  const isNegative = delta < 0;
+                  const disabled = isNegative
+                    ? pts <= 0
+                    : pts >= scoreboard.target;
+                  return (
+                    <button
+                      key={delta}
+                      type="button"
+                      className={`btn btn-xs contador-pt-btn ${
+                        isNegative ? '' : 'btn-gold'
+                      }`}
+                      disabled={disabled}
+                      onClick={() =>
+                        onAddPoints(
+                          player,
+                          delta,
+                          isNegative ? 'Manual adjust' : `Manual +${delta}`
+                        )
+                      }
+                      aria-label={
+                        isNegative
+                          ? `Subtract 1 point from ${name}`
+                          : `Add ${delta} ${delta === 1 ? 'point' : 'points'} to ${name}`
+                      }
+                    >
+                      {isNegative ? '−1' : `+${delta}`}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           );
@@ -238,12 +381,19 @@ export function TrucoScoreboard({
       </div>
 
       {!publicOnly && handState && trucoStakes && (
-        <div className="call-group">
-          <span className="stat-chip-label">Sync Current Hand Points</span>
+        <div className="contador-sync-group">
+          <div className="contador-sync-head">
+            <span className="stat-chip-label">Sync Current Hand Points</span>
+            <span className="contador-sync-stakes">
+              Truco {trucoStakes.activePoints}
+              {envidoPoints > 0 ? ` · Envido ${envidoPoints}` : ''}
+            </span>
+          </div>
+
           <div className="btn-wrap-row">
             <button
               type="button"
-              className="btn btn-xs"
+              className="btn btn-xs contador-sync-btn"
               onClick={() =>
                 onAddPoints('me', trucoStakes.activePoints, 'Truco won')
               }
@@ -252,7 +402,7 @@ export function TrucoScoreboard({
             </button>
             <button
               type="button"
-              className="btn btn-xs"
+              className="btn btn-xs contador-sync-btn"
               onClick={() =>
                 onAddPoints('opponent', trucoStakes.activePoints, 'Truco won')
               }
@@ -264,37 +414,19 @@ export function TrucoScoreboard({
               <>
                 <button
                   type="button"
-                  className="btn btn-xs"
-                  onClick={() => {
-                    const pts =
-                      handState.envido.status === 'rejected'
-                        ? envidoStakes.rejectedPoints
-                        : envidoStakes.acceptedPoints;
-                    onAddPoints('me', pts, 'Envido won');
-                  }}
+                  className="btn btn-xs contador-sync-btn"
+                  onClick={() => onAddPoints('me', envidoPoints, 'Envido won')}
                 >
-                  +
-                  {handState.envido.status === 'rejected'
-                    ? envidoStakes.rejectedPoints
-                    : envidoStakes.acceptedPoints}{' '}
-                  Envido ({scoreboard.meName})
+                  +{envidoPoints} Envido ({scoreboard.meName})
                 </button>
                 <button
                   type="button"
-                  className="btn btn-xs"
-                  onClick={() => {
-                    const pts =
-                      handState.envido.status === 'rejected'
-                        ? envidoStakes.rejectedPoints
-                        : envidoStakes.acceptedPoints;
-                    onAddPoints('opponent', pts, 'Envido won');
-                  }}
+                  className="btn btn-xs contador-sync-btn"
+                  onClick={() =>
+                    onAddPoints('opponent', envidoPoints, 'Envido won')
+                  }
                 >
-                  +
-                  {handState.envido.status === 'rejected'
-                    ? envidoStakes.rejectedPoints
-                    : envidoStakes.acceptedPoints}{' '}
-                  Envido ({scoreboard.opponentName})
+                  +{envidoPoints} Envido ({scoreboard.opponentName})
                 </button>
               </>
             )}
@@ -307,8 +439,11 @@ export function TrucoScoreboard({
   if (embedded) return inner;
 
   return (
-    <section className="panel-container" aria-label="Contador de Truco Scoreboard">
-      <div className="panel-card">{inner}</div>
+    <section
+      className="panel-container"
+      aria-label="Contador de Truco Scoreboard"
+    >
+      <div className="contador-wood-frame">{inner}</div>
     </section>
   );
 }

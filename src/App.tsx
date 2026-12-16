@@ -1,14 +1,22 @@
 import type { CSSProperties } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { CallsAndProfile } from './components/CallsAndProfile';
+import { BigProbHero } from './components/BigProbHero';
+import { CallsDialogue } from './components/CallsDialogue';
 import { CoverOverlay } from './components/CoverOverlay';
-import { DeckPicker } from './components/DeckPicker';
+import { DragGhostCard } from './components/DragGhostCard';
 import { DrawerSection } from './components/DrawerSection';
-import { GlanceBar, formatShortCardLabel } from './components/GlanceBar';
+import { FullDeckGrid } from './components/FullDeckGrid';
 import { HeaderBar } from './components/HeaderBar';
 import { MathModal } from './components/MathModal';
+import { MyHandDropZone } from './components/MyHandDropZone';
+import { TableBoard } from './components/TableBoard';
 import { ThreatPanel } from './components/ThreatPanel';
 import { TrucoScoreboard } from './components/TrucoScoreboard';
+import {
+  describeEnvidoDialogue,
+  describeTrucoDialogue,
+} from './engine/callFlow';
+import { getCard } from './engine/deck';
 import {
   assignCardToMyHand,
   assignCardToTrick,
@@ -25,7 +33,7 @@ import {
   savePersistedSession,
 } from './engine/persistence';
 import { calculateProbabilities } from './engine/probability';
-import { formatAssignmentTarget, getNextTurn } from './engine/rules';
+import { getNextTurn } from './engine/rules';
 import type {
   AssignmentTarget,
   CardIndex,
@@ -33,13 +41,16 @@ import type {
   HandState,
   Player,
   ScoreboardState,
-  Suit,
   TrucoCallState,
 } from './engine/types';
+import { type DragSource, useCardDragDrop } from './hooks/useCardDragDrop';
 import {
   type LayoutModePreference,
   useFoldablePosture,
 } from './hooks/useFoldablePosture';
+
+const NOOP_SELECT_TARGET = () => {};
+const NOOP_CLEAR_TRICK = () => {};
 
 export function App() {
   const initialSessionRef = useRef<ReturnType<typeof loadPersistedSession> | null>(
@@ -84,16 +95,23 @@ export function App() {
   const [flipPublicPane, setFlipPublicPane] = useState<boolean>(
     () => initialSession.uiPrefs.flipPublicPane
   );
-  const [selectedSuit, setSelectedSuit] = useState<Suit>(
-    () => initialSession.uiPrefs.selectedSuit
-  );
+  const persistedSuitRef = useRef(initialSession.uiPrefs.selectedSuit);
   const [mathModalOpen, setMathModalOpen] = useState<boolean>(false);
 
-  const [isWideDesktop] = useState<boolean>(() =>
+  const [isWideDesktop, setIsWideDesktop] = useState<boolean>(() =>
     typeof window !== 'undefined'
-      ? window.matchMedia?.('(min-width: 920px)').matches ?? false
+      ? (window.matchMedia?.('(min-width: 920px)').matches ?? false)
       : false
   );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(min-width: 920px)');
+    const onChange = () => setIsWideDesktop(mq.matches);
+    onChange();
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
 
   const clearPeekImmediate = useCallback(() => {
     if (peekTimerRef.current !== null) {
@@ -184,7 +202,7 @@ export function App() {
         stealthHud,
         coverMode,
         flipPublicPane,
-        selectedSuit,
+        selectedSuit: persistedSuitRef.current,
       },
     });
   }, [
@@ -195,7 +213,6 @@ export function App() {
     stealthHud,
     coverMode,
     flipPublicPane,
-    selectedSuit,
   ]);
 
   // Snap back to masked cards on window blur or tab switch
@@ -244,6 +261,51 @@ export function App() {
       });
     },
     []
+  );
+
+  const handleCardDrop = useCallback(
+    (target: AssignmentTarget, cardIndex: CardIndex, _source: DragSource) => {
+      if (target.kind === 'myHand') {
+        updateHandWithHistory((prev) => {
+          if (prev.myHand[target.slotIndex] === cardIndex) return prev;
+          return assignCardToMyHand(prev, target.slotIndex, cardIndex);
+        });
+        setManualTarget(null);
+        return;
+      }
+
+      updateHandWithHistory((prev) => {
+        if (prev.tricks[target.trickIndex]?.[target.player] === cardIndex) {
+          return prev;
+        }
+        return assignCardToTrick(prev, target.trickIndex, target.player, cardIndex);
+      });
+      setManualTarget(null);
+    },
+    [updateHandWithHistory]
+  );
+
+  const { draggingState, hoveredDropTarget, startDrag } = useCardDragDrop({
+    onDrop: handleCardDrop,
+  });
+
+  const handleStartHandDrag = useCallback(
+    (
+      cardIndex: CardIndex,
+      faceDown: boolean,
+      e: React.PointerEvent,
+      onTap: () => void
+    ) => {
+      startDrag(cardIndex, 'myHand', faceDown, e, onTap);
+    },
+    [startDrag]
+  );
+
+  const handleStartDeckDrag = useCallback(
+    (cardIndex: CardIndex, e: React.PointerEvent, onTap: () => void) => {
+      startDrag(cardIndex, 'deck', false, e, onTap);
+    },
+    [startDrag]
   );
 
   const handleUndoHand = useCallback(() => {
@@ -322,6 +384,21 @@ export function App() {
     [handState, updateHandWithHistory]
   );
 
+  const isFoldSplit = effectiveMode === 'flex' || effectiveMode === 'book';
+
+  const hasActiveCall =
+    handState.truco.level !== 'none' || handState.envido.level !== 'none';
+  const shouldAutoOpenCalls = (isWideDesktop && !isFoldSplit) || hasActiveCall;
+  const [callsAutoOpen, setCallsAutoOpen] = useState<boolean>(
+    () => shouldAutoOpenCalls
+  );
+
+  useEffect(() => {
+    if (shouldAutoOpenCalls) {
+      setCallsAutoOpen(true);
+    }
+  }, [shouldAutoOpenCalls]);
+
   const handleNewHand = useCallback(() => {
     setHandState((prev) => {
       const nextMano: Player = prev.mano === 'me' ? 'opponent' : 'me';
@@ -331,8 +408,9 @@ export function App() {
     });
     setHandHistory([]);
     setManualTarget(null);
+    setCallsAutoOpen(isWideDesktop && !isFoldSplit);
     clearPeekImmediate();
-  }, [clearPeekImmediate]);
+  }, [clearPeekImmediate, isWideDesktop, isFoldSplit]);
 
   const handleResetHand = useCallback(() => {
     setHandState((prev) => {
@@ -342,8 +420,9 @@ export function App() {
     });
     setHandHistory([]);
     setManualTarget(null);
+    setCallsAutoOpen(isWideDesktop && !isFoldSplit);
     clearPeekImmediate();
-  }, [clearPeekImmediate]);
+  }, [clearPeekImmediate, isWideDesktop, isFoldSplit]);
 
   const handleToggleMano = useCallback(() => {
     setHandState((prev) => ({
@@ -472,87 +551,156 @@ export function App() {
       : {}),
   } as CSSProperties;
 
-  const isFoldSplit = effectiveMode === 'flex' || effectiveMode === 'book';
-
-  // Live concise summary strings for collapsible drawers
-  const padMeta = `→ ${formatAssignmentTarget(activeTarget)}`;
-  const trucoTxt =
-    handState.truco.level === 'none'
-      ? 'Truco 1'
-      : handState.truco.level.replace('_', ' ');
-  const envTxt =
-    handState.envido.level === 'none'
-      ? 'No Env'
-      : handState.envido.level.replace('_', ' ');
-  const callsMeta = `${trucoTxt} · ${envTxt}`;
-  const topThreat = report.topThreats[0];
-  const threatsMeta = topThreat
-    ? `Top ${formatShortCardLabel(topThreat.cardIndex)} ${Math.round(topThreat.probability * 100)}%`
-    : `Raw ${Math.round(report.trucoRawWinProb * 100)}%`;
-  const scoreMeta = `${scoreboard.meName} ${scoreboard.me} – ${scoreboard.opponent} ${scoreboard.opponentName}`;
-
-  const renderCardPadDrawer = (openByDefault = true) => (
-    <DrawerSection
-      title="Card Picker"
-      meta={padMeta}
-      metaTone="gold"
-      defaultOpen={openByDefault}
-    >
-      <DeckPicker
-        handState={handState}
-        activeTarget={activeTarget}
-        manualTarget={manualTarget}
-        selectedSuit={selectedSuit}
-        onSelectSuit={setSelectedSuit}
-        onSetManualTarget={setManualTarget}
-        onAssignCard={handleAssignCard}
-        onRemoveCard={handleRemoveCard}
-        onUndoHand={handleUndoHand}
-        canUndoHand={handHistory.length > 0}
-        hideCards={hideCards}
-        isPeeking={isPeeking}
-      />
-    </DrawerSection>
+  const trucoDialogue = useMemo(
+    () => describeTrucoDialogue(handState.truco),
+    [handState.truco]
+  );
+  const envidoDialogue = useMemo(
+    () => describeEnvidoDialogue(handState.envido, scoreboard),
+    [handState.envido, scoreboard]
   );
 
-  const renderCallsDrawer = (openByDefault = false) => (
-    <DrawerSection title="Calls & Mentiroso" meta={callsMeta} defaultOpen={openByDefault}>
-      <CallsAndProfile
-        handState={handState}
-        report={report}
-        onChangeProfile={(profile) =>
-          setHandState((prev) => ({ ...prev, opponentProfile: profile }))
-        }
-        onChangeEnvido={handleChangeEnvido}
-        onChangeTruco={handleChangeTruco}
-        embedded
-      />
-    </DrawerSection>
+  const { callsMeta, callsTone } = useMemo(() => {
+    const trucoActive = handState.truco.level !== 'none';
+    const envidoActive = handState.envido.level !== 'none';
+
+    if (!trucoActive && !envidoActive) {
+      return {
+        callsMeta: 'No calls (Truco 1 pt)',
+        callsTone: 'default' as const,
+      };
+    }
+
+    const tone: 'default' | 'win' | 'loss' | 'gold' =
+      trucoDialogue.statusTone === 'pending' ||
+      envidoDialogue.statusTone === 'pending'
+        ? 'gold'
+        : trucoDialogue.statusTone === 'accepted' ||
+            envidoDialogue.statusTone === 'accepted'
+          ? 'win'
+          : 'loss';
+
+    if (trucoActive && !envidoActive) {
+      return { callsMeta: trucoDialogue.headline, callsTone: tone };
+    }
+    if (envidoActive && !trucoActive) {
+      return { callsMeta: envidoDialogue.headline, callsTone: tone };
+    }
+
+    const meta =
+      envidoDialogue.statusTone === 'pending' &&
+      trucoDialogue.statusTone !== 'pending'
+        ? `${envidoDialogue.headline} · ${trucoDialogue.headline}`
+        : `${trucoDialogue.headline} · ${envidoDialogue.headline}`;
+    return { callsMeta: meta, callsTone: tone };
+  }, [
+    handState.truco.level,
+    handState.envido.level,
+    trucoDialogue,
+    envidoDialogue,
+  ]);
+
+  const topThreat = report.topThreats[0];
+  const threatsMeta = topThreat
+    ? `Top ${getCard(topThreat.cardIndex).shortLabel} ${Math.round(topThreat.probability * 100)}%`
+    : `Raw ${Math.round(report.trucoRawWinProb * 100)}%`;
+
+  const renderHeaderBar = () => (
+    <HeaderBar
+      mano={handState.mano}
+      onToggleMano={handleToggleMano}
+      onNewHand={handleNewHand}
+      onResetHand={handleResetHand}
+      layoutPref={layoutPref}
+      effectiveLayout={effectiveMode}
+      hardware={hardware}
+      onChangeLayoutPref={setLayoutPref}
+      hideCards={hideCards}
+      onToggleHideCards={() => {
+        setHideCards((v) => !v);
+        clearPeekImmediate();
+      }}
+      stealthHud={stealthHud}
+      onToggleStealthHud={() => setStealthHud((v) => !v)}
+      onEnableCover={() => {
+        setCoverMode(true);
+        clearPeekImmediate();
+      }}
+      onOpenMath={() => setMathModalOpen(true)}
+    />
+  );
+
+  const renderBigProbHero = () => (
+    <BigProbHero
+      report={report}
+      handState={handState}
+      stealthHud={stealthHud}
+      onToggleStealthHud={() => setStealthHud((v) => !v)}
+      onToggleProfile={handleToggleProfile}
+      onAwardTrucoAndNext={handleAwardTrucoAndNext}
+    />
+  );
+
+  const renderCallsDrawer = () => (
+    <div className="calls-drawer-slot">
+      <DrawerSection
+        title="Calls"
+        meta={callsMeta}
+        metaTone={callsTone}
+        defaultOpen={callsAutoOpen}
+      >
+        <CallsDialogue
+          handState={handState}
+          scoreboard={scoreboard}
+          onChangeEnvido={handleChangeEnvido}
+          onChangeTruco={handleChangeTruco}
+          embedded
+        />
+      </DrawerSection>
+    </div>
+  );
+
+  const renderMyHandDropZone = () => (
+    <MyHandDropZone
+      handState={handState}
+      report={report}
+      activeTarget={activeTarget}
+      hoveredDropTarget={hoveredDropTarget}
+      onSelectTarget={setManualTarget}
+      onClearMyHandSlot={handleClearMyHandSlot}
+      onQuickPlayFromHand={handleQuickPlayFromHand}
+      onStartCardDrag={handleStartHandDrag}
+      hideCards={hideCards}
+      isPeeking={isPeeking}
+      onPeekStart={handlePeekStart}
+      onPeekEnd={handlePeekEnd}
+      onTimedPeek={handleTimedPeek}
+    />
+  );
+
+  const renderFullDeckGrid = () => (
+    <FullDeckGrid
+      handState={handState}
+      activeTarget={activeTarget}
+      manualTarget={manualTarget}
+      onSetManualTarget={setManualTarget}
+      onAssignCard={handleAssignCard}
+      onRemoveCard={handleRemoveCard}
+      onStartCardDrag={handleStartDeckDrag}
+      onUndoHand={handleUndoHand}
+      canUndoHand={handHistory.length > 0}
+      hideCards={hideCards}
+      isPeeking={isPeeking}
+    />
   );
 
   const renderThreatsDrawer = () => (
-    <DrawerSection title="Threats & Odds Breakdown" meta={threatsMeta} defaultOpen={false}>
-      <ThreatPanel report={report} embedded />
-    </DrawerSection>
-  );
-
-  const renderScoreboardDrawer = (openByDefault = false) => (
     <DrawerSection
-      title="Contador de Truco"
-      meta={scoreMeta}
-      metaTone="gold"
-      defaultOpen={openByDefault}
+      title="Threats & Odds Breakdown"
+      meta={threatsMeta}
+      defaultOpen={false}
     >
-      <TrucoScoreboard
-        scoreboard={scoreboard}
-        handState={handState}
-        onAddPoints={handleAddPoints}
-        onSetTarget={handleSetTarget}
-        onRename={handleRename}
-        onUndo={handleUndoScore}
-        onResetScore={handleResetScore}
-        embedded
-      />
+      <ThreatPanel report={report} embedded />
     </DrawerSection>
   );
 
@@ -572,67 +720,47 @@ export function App() {
 
       {!isFoldSplit ? (
         <main className="standard-container">
-          <HeaderBar
-            mano={handState.mano}
-            onToggleMano={handleToggleMano}
-            onNewHand={handleNewHand}
-            onResetHand={handleResetHand}
-            layoutPref={layoutPref}
-            effectiveLayout={effectiveMode}
-            hardware={hardware}
-            onChangeLayoutPref={setLayoutPref}
-            hideCards={hideCards}
-            onToggleHideCards={() => {
-              setHideCards((v) => !v);
-              clearPeekImmediate();
-            }}
-            stealthHud={stealthHud}
-            onToggleStealthHud={() => setStealthHud((v) => !v)}
-            onEnableCover={() => {
-              setCoverMode(true);
-              clearPeekImmediate();
-            }}
-            onOpenMath={() => setMathModalOpen(true)}
-          />
+          {renderHeaderBar()}
 
-          <div className="standard-grid">
-            <div className="standard-col">
-              <GlanceBar
+          {renderBigProbHero()}
+
+          <div className="stage-board-grid">
+            <TrucoScoreboard
+              scoreboard={scoreboard}
+              handState={handState}
+              onAddPoints={handleAddPoints}
+              onSetTarget={handleSetTarget}
+              onRename={handleRename}
+              onUndo={handleUndoScore}
+              onResetScore={handleResetScore}
+            />
+
+            <div className="stage-table-col">
+              <TableBoard
                 handState={handState}
-                scoreboard={scoreboard}
-                report={report}
                 activeTarget={activeTarget}
+                hoveredDropTarget={hoveredDropTarget}
                 onSelectTarget={setManualTarget}
-                onClearMyHandSlot={handleClearMyHandSlot}
                 onClearTrickSlot={handleClearTrickSlot}
-                onQuickPlayFromHand={handleQuickPlayFromHand}
-                onToggleProfile={handleToggleProfile}
-                onAwardTrucoAndNext={handleAwardTrucoAndNext}
-                stealthHud={stealthHud}
-                onToggleStealthHud={() => setStealthHud((v) => !v)}
-                hideCards={hideCards}
-                isPeeking={isPeeking}
-                onPeekStart={handlePeekStart}
-                onPeekEnd={handlePeekEnd}
-                onTimedPeek={handleTimedPeek}
               />
-
-              {renderCardPadDrawer(true)}
-            </div>
-
-            <div className="standard-col">
-              {renderCallsDrawer(isWideDesktop)}
-              {renderScoreboardDrawer(isWideDesktop)}
-              {renderThreatsDrawer()}
+              {renderCallsDrawer()}
             </div>
           </div>
+
+          {renderMyHandDropZone()}
+
+          {renderFullDeckGrid()}
+
+          {renderThreatsDrawer()}
         </main>
       ) : (
         <>
           {/* PUBLIC PANE: Strictly public scoreboard + face-up table tricks */}
           <section
             className="fold-public-pane"
-            data-flipped={effectiveMode === 'flex' && flipPublicPane ? 'true' : 'false'}
+            data-flipped={
+              effectiveMode === 'flex' && flipPublicPane ? 'true' : 'false'
+            }
             aria-label="Public Table and Scoreboard Pane"
           >
             <div className="fold-public-inner">
@@ -653,27 +781,14 @@ export function App() {
                 }
               />
 
-              <GlanceBar
+              <TableBoard
                 handState={handState}
-                scoreboard={scoreboard}
-                report={report}
-                activeTarget={activeTarget}
-                onSelectTarget={setManualTarget}
-                onClearMyHandSlot={handleClearMyHandSlot}
-                onClearTrickSlot={handleClearTrickSlot}
-                onQuickPlayFromHand={handleQuickPlayFromHand}
-                onToggleProfile={handleToggleProfile}
-                onAwardTrucoAndNext={handleAwardTrucoAndNext}
-                stealthHud={stealthHud}
-                onToggleStealthHud={() => setStealthHud((v) => !v)}
-                hideCards={hideCards}
-                isPeeking={isPeeking}
-                onPeekStart={handlePeekStart}
-                onPeekEnd={handlePeekEnd}
-                onTimedPeek={handleTimedPeek}
-                showPrivateHand={false}
-                showPublicTable
+                activeTarget={null}
+                hoveredDropTarget={null}
+                onSelectTarget={NOOP_SELECT_TARGET}
+                onClearTrickSlot={NOOP_CLEAR_TRICK}
                 readOnlyPublic
+                compact
               />
             </div>
           </section>
@@ -683,60 +798,34 @@ export function App() {
             <span>{effectiveMode === 'flex' ? 'Fold Hinge' : 'Hinge'}</span>
           </div>
 
-          {/* PRIVATE PANE: Compact Header + GlanceBar + Collapsible Drawers */}
+          {/* PRIVATE PANE: Header -> BigProbHero -> Table + Calls -> My Hand -> Deck -> Threats */}
           <main className="fold-private-pane" aria-label="Private Controls Pane">
             <div className="fold-private-inner">
-              <HeaderBar
-                mano={handState.mano}
-                onToggleMano={handleToggleMano}
-                onNewHand={handleNewHand}
-                onResetHand={handleResetHand}
-                layoutPref={layoutPref}
-                effectiveLayout={effectiveMode}
-                hardware={hardware}
-                onChangeLayoutPref={setLayoutPref}
-                hideCards={hideCards}
-                onToggleHideCards={() => {
-                  setHideCards((v) => !v);
-                  clearPeekImmediate();
-                }}
-                stealthHud={stealthHud}
-                onToggleStealthHud={() => setStealthHud((v) => !v)}
-                onEnableCover={() => {
-                  setCoverMode(true);
-                  clearPeekImmediate();
-                }}
-                onOpenMath={() => setMathModalOpen(true)}
-              />
+              {renderHeaderBar()}
 
-              <GlanceBar
+              {renderBigProbHero()}
+
+              <TableBoard
                 handState={handState}
-                scoreboard={scoreboard}
-                report={report}
                 activeTarget={activeTarget}
+                hoveredDropTarget={hoveredDropTarget}
                 onSelectTarget={setManualTarget}
-                onClearMyHandSlot={handleClearMyHandSlot}
                 onClearTrickSlot={handleClearTrickSlot}
-                onQuickPlayFromHand={handleQuickPlayFromHand}
-                onToggleProfile={handleToggleProfile}
-                onAwardTrucoAndNext={handleAwardTrucoAndNext}
-                stealthHud={stealthHud}
-                onToggleStealthHud={() => setStealthHud((v) => !v)}
-                hideCards={hideCards}
-                isPeeking={isPeeking}
-                onPeekStart={handlePeekStart}
-                onPeekEnd={handlePeekEnd}
-                onTimedPeek={handleTimedPeek}
               />
 
-              {renderCardPadDrawer(true)}
-              {renderCallsDrawer(false)}
+              {renderCallsDrawer()}
+
+              {renderMyHandDropZone()}
+
+              {renderFullDeckGrid()}
+
               {renderThreatsDrawer()}
             </div>
           </main>
         </>
       )}
 
+      {!coverMode && <DragGhostCard draggingState={draggingState} />}
       <MathModal open={mathModalOpen} onClose={() => setMathModalOpen(false)} />
     </div>
   );
