@@ -10,11 +10,14 @@ A real-time 1v1 **Argentine Truco** hand tracker, exact Bayesian win-probability
 - **Bayesian `NO MENTIROSO` / `MENTIROSO` Opponent Profiling**:
   - Tracks **Envido** (*Envido, Envido-Envido, Real Envido, Falta Envido*) and **Truco** (*Truco, Retruco, Vale Cuatro*) calls, accepts/rejects, and post-showdown Envido declarations (*declared points* or *Son buenas*).
   - Computes Raw, Honest (*No Mentiroso*), and Bluffer (*Mentiroso*) posteriors simultaneously in a single pass, plus exact pot-odds `QUIERO` / `NO QUIERO` break-even recommendations.
-- **Foldable Phone & Anti-Peeking Privacy Suite**:
+- **Foldable Phone, Zero-Drag Pad & Anti-Peeking Privacy Suite**:
+  - **Zero-Drag 2-Tap Card Pad**: Select one of the 4 suit tabs (*Espada, Basto, Oro, Copa*) and tap the card number in a thumb-friendly 5×2 grid — no horizontal matrix scrolling or dragging.
+  - **Collapsible `<details>` Drawers + GlanceBar**: Vital live win odds, Envido %, `Mentiroso / No Mentiroso` toggle, compact 3-card hand, and 3-trick strip remain visible at the top, while secondary controls tuck into accessible native `<details>` drawers.
   - **Device Posture & Viewport Segments**: Automatically detects vertical **Flex** (tabletop 90° fold) and horizontal **Book** (side-by-side dual pane) postures via the W3C Device Posture API, Viewport Segments API, and CSS `vertical/horizontal-viewport-segments` media queries, with manual overrides (`Auto`, `Flat`, `Flex`, `Book`).
-  - **Public / Private Screen Split**: In Flex and Book modes, the top/left pane displays **only public information** (matchstick scoreboard + face-up table cards, with a `180° Flip` toggle for tabletop face-out scoring), while your hand, deck matrix, probabilities, and *Mentiroso* controls remain shielded in the bottom/right pane.
-  - **Card Masking + Hold-to-Peek**: Unplayed hand cards stay face-down on dark low-glare card backs and are hidden from the 40-card matrix until you press and hold the Peek bar or a card.
+  - **Public / Private Screen Split**: In Flex and Book modes, the top/left pane displays **only public information** (matchstick scoreboard + face-up table cards, with a `180° Flip` toggle for tabletop face-out scoring), while your hand, pad, probabilities, and *Mentiroso* controls remain shielded in the bottom/right pane.
+  - **Card Masking + Peek 3s**: Unplayed hand cards stay face-down on dark low-glare card backs and are hidden from the pad until you hold to peek or tap **Peek 3s** for an auto-hiding 3-second glimpse.
   - **Stealth HUD & One-Tap Cover (`Esc`)**: Collapse bright win meters to a low-contrast monochrome strip, or trigger an instant full-screen decoy **Contador de Truco**.
+  - **Full `F5` Session Persistence**: All current hand cards, trick placements, Envido/Truco calls, `Mentiroso` profile, undo stack, scoreboard, and privacy/foldable preferences persist automatically in `localStorage` across page reloads.
 - **Matchstick Contador de Truco**:
   - Classic *Malas* (0–15) and *Buenas* (16–30) SVG *fósforos* scoreboard with 15/30 target switch, editable player names, undo, `localStorage` persistence, and 1-click point sync.
 

@@ -87,8 +87,13 @@ export function MathModal({ open, onClose }: MathModalProps) {
           Real Envido <strong>33.3%</strong>.
         </p>
 
-        <h3>4. Foldable Phone &amp; Anti-Peeking Privacy Modes</h3>
+        <h3>4. Foldable Phone, 2-Tap Pad &amp; Anti-Peeking Privacy</h3>
         <ul>
+          <li>
+            <strong>Zero-Drag 2-Tap Card Pad:</strong> Tap one of the 4 suit
+            tabs (<em>Espada, Basto, Oro, Copa</em>) and then tap the card
+            number in the 5&times;2 grid — zero horizontal scrolling or dragging.
+          </li>
           <li>
             <strong>Flex (Tabletop) &amp; Book (Dual-Pane):</strong> Splits
             the screen across the physical hinge. The top/left pane shows{' '}
@@ -98,9 +103,9 @@ export function MathModal({ open, onClose }: MathModalProps) {
             shielded in the bottom/right pane.
           </li>
           <li>
-            <strong>Hide Cards + Hold-to-Peek:</strong> Unplayed cards stay
-            face-down in dark card backs and are hidden from the 40-card matrix.
-            Press and hold the Peek bar (or any hidden card) to reveal privately.
+            <strong>Hide Cards + Peek 3s:</strong> Unplayed cards stay face-down
+            and masked in the pad. Tap <em>Peek 3s</em> for a 3-second glimpse
+            that auto-hides, or press and hold to peek until release.
           </li>
           <li>
             <strong>Stealth &amp; Cover (Esc):</strong> Stealth collapses bright
