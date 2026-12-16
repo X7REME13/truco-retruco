@@ -34,3 +34,9 @@ npm run build      # Typecheck and build production bundle into dist/
 - `src/hooks/useFoldablePosture.ts` — W3C Device Posture & Viewport Segments hook.
 - `src/components/` — Accessible, container-query responsive React UI components and matchstick scoreboard.
 - `src/styles/` — Layered modern CSS (`@layer reset, tokens, layout, components`) with logical properties, safe-area insets, and `prefers-reduced-motion` support.
+
+## Deployment (GitHub Pages)
+
+- **Live URL:** https://x7reme13.github.io/truco-retruco/
+- Pushes to `main` automatically run unit tests, build with `base: '/truco-retruco/'`, add `.nojekyll`, and publish `dist/` to the `gh-pages` branch via [deploy.yml](.github/workflows/deploy.yml).
+
