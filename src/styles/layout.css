@@ -1,0 +1,182 @@
+@layer layout {
+  :where(button, select, input:not([type='checkbox'], [type='radio']), [role='button']) {
+    min-block-size: var(--target-size);
+    min-inline-size: var(--target-size);
+  }
+
+  .app-shell {
+    min-block-size: 100dvb;
+    display: flex;
+    flex-direction: column;
+    background: radial-gradient(circle at 50% 0%, #14382b 0%, var(--felt-bg) 72%);
+  }
+
+  /* Standard continuous screen mode */
+  .app-shell[data-layout='standard'] {
+    padding-block-start: max(0.5rem, env(safe-area-inset-top, 0px));
+    padding-block-end: max(1.25rem, env(safe-area-inset-bottom, 0px));
+    padding-inline: max(0.75rem, env(safe-area-inset-left, 0px))
+      max(0.75rem, env(safe-area-inset-right, 0px));
+  }
+
+  .standard-container {
+    inline-size: 100%;
+    max-inline-size: 1320px;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .standard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.38fr) minmax(310px, 0.96fr);
+    gap: 0.85rem;
+    align-items: start;
+  }
+
+  .standard-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    min-inline-size: 0;
+  }
+
+  @media (max-width: 920px) {
+    .standard-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Foldable FLEX / TABLETOP mode: Top = Public, Center = Hinge, Bottom = Private */
+  .app-shell[data-layout='flex'] {
+    block-size: 100dvb;
+    overflow: clip;
+  }
+
+  .app-shell[data-layout='flex'] .fold-public-pane {
+    flex: 0 0 var(--seg-top-h, env(viewport-segment-height 0 0, 42dvb));
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    padding-block: max(0.45rem, env(safe-area-inset-top, 0px)) 0.45rem;
+    padding-inline: max(0.65rem, env(safe-area-inset-left, 0px))
+      max(0.65rem, env(safe-area-inset-right, 0px));
+    background: linear-gradient(180deg, #0b231b 0%, #091c15 100%);
+  }
+
+  .app-shell[data-layout='flex'] .fold-hinge {
+    flex: 0 0 var(--seg-hinge-h, 14px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: #050f0c;
+    border-block: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    user-select: none;
+  }
+
+  .app-shell[data-layout='flex'] .fold-private-pane {
+    flex: 1 1 0;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    padding-block: 0.5rem max(0.75rem, env(safe-area-inset-bottom, 0px));
+    padding-inline: max(0.65rem, env(safe-area-inset-left, 0px))
+      max(0.65rem, env(safe-area-inset-right, 0px));
+  }
+
+  /* Foldable BOOK / DUAL-PANE mode: Left = Public, Center = Vertical Hinge, Right = Private */
+  .app-shell[data-layout='book'] {
+    flex-direction: row;
+    block-size: 100dvb;
+    overflow: clip;
+  }
+
+  .app-shell[data-layout='book'] .fold-public-pane {
+    flex: 0 0 var(--seg-left-w, env(viewport-segment-width 0 0, 47%));
+    min-inline-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    padding-block: max(0.6rem, env(safe-area-inset-top, 0px))
+      max(0.75rem, env(safe-area-inset-bottom, 0px));
+    padding-inline: max(0.65rem, env(safe-area-inset-left, 0px)) 0.65rem;
+    background: linear-gradient(180deg, #0b231b 0%, #091c15 100%);
+  }
+
+  .app-shell[data-layout='book'] .fold-hinge {
+    flex: 0 0 var(--seg-hinge-w, 16px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    writing-mode: vertical-rl;
+    background: #050f0c;
+    border-inline: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    user-select: none;
+  }
+
+  .app-shell[data-layout='book'] .fold-private-pane {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    padding-block: max(0.6rem, env(safe-area-inset-top, 0px))
+      max(0.75rem, env(safe-area-inset-bottom, 0px));
+    padding-inline: 0.65rem max(0.65rem, env(safe-area-inset-right, 0px));
+  }
+
+  .fold-public-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    min-block-size: 100%;
+    transform-origin: center center;
+  }
+
+  .fold-public-pane[data-flipped='true'] .fold-public-inner {
+    transform: rotate(180deg);
+  }
+
+  .fold-private-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .panel-container {
+    container: panel / inline-size;
+    min-inline-size: 0;
+  }
+
+  .panel-card {
+    background: var(--felt-surface);
+    border: 1px solid var(--felt-border);
+    border-radius: var(--radius-lg);
+    padding: 0.8rem;
+    box-shadow: var(--shadow-panel);
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    min-inline-size: 0;
+  }
+
+  @container panel (inline-size < 360px) {
+    .panel-card {
+      padding: 0.6rem;
+      border-radius: var(--radius-md);
+      gap: 0.5rem;
+    }
+  }
+}
